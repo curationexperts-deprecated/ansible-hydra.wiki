@@ -1,16 +1,17 @@
 These pages offer an introduction to using Ansible for building and maintaining Hydra servers. If you've never used Ansible, start here!
 
-Why use Ansible?
+## Why We Use Ansible
 
-Agentless - works from any machine to any machine via ssh, no master server necessary, no client necessary on target machines
-Simple and legible - written in yaml to allow coders and non-coders to understand
-Well documented - see docs.ansible.com
-Well integrated - works with Vagrant, EC2, Rackspace, etc.
-Well extended - most database and utility connections are included in Ansible core, rather than community add-ons
+At DCE we like Ansible because it offers flexible, streamlined deployment automation. Ansible is:  
+* Agentless - works from any machine to any machine via ssh, no master server necessary, no client necessary on target machines
+* Simple and legible - written in yaml to allow coders and non-coders to understand
+* Well documented - see docs.ansible.com
+* Well integrated - works with Vagrant, EC2, Rackspace, etc.
+* Well extended - popular open-source database and utility connections are included in Ansible core, rather than community add-ons
 
-What does an Ansible project look like?
+## What does an Ansible project look like?
 
-The basic unit of Ansible work is called a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be simple. Here's one that will run all by itself:
+The basic unit of Ansible work is called a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be simple. Here's one:
 
 ``` yaml
 ---
