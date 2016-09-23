@@ -16,7 +16,7 @@ The basic unit of Ansible work is a playbook. A playbook is a yaml file that ins
 ``` yaml
 ---
 - name: simple playbook
-  hosts: all
+  hosts: web
 
   tasks:
     - name: restart web server
@@ -59,37 +59,32 @@ Easy, right?
 
 ## Multiple Hosts: Using an Inventory File
 
-It's fine to pass the hostname on the command line as long as you're only operating on one machine. But the power of Ansible is in automating changes on multiple machines. Here's a simple inventory file:
+It's easy to pass the hostname on the command line if you're only operating on one machine. But the power of Ansible is in automating changes on multiple machines. Here's a simple inventory file:
 ```
 [web]
-web1.domain.ext
-web2.domain.ext
+web-prod.domain.ext
+web-stage.domain.ext
+test.domain.ext
 
 [solr]
-solr1.domain.ext
-solr2.domain.ext
-
-[fedora]
-fedora.domain.ext
-
-[service]
-ldap.domain.ext
-nagios.domain.ext
+solr-prod.domain.ext
+solr-stage.domain.ext
+test.domain.ext
 ```
-When you pass an inventory file with `ansible-playbook`, Ansible matches the `hosts` setting in the playbook to a group name (in brackets) in the inventory file. If there's a match, the playbook tasks will run on the machines in that group. If `hosts` is set to `all`, the playbook tasks will run on all the machines in the inventory file. This is useful for truly global tasks like replacing an ssh key or upgrading a basic library.
+When you pass an inventory file with `ansible-playbook`, Ansible matches the `hosts` setting in the playbook to a group name (in brackets) in the inventory file. If there's a match, the playbook will run on the machines in that group. If `hosts` is set to `all`, the playbook will run on every machine in the inventory file. This is useful for truly global tasks like replacing an ssh key.
 
 If you have variables that apply to certain hosts or certain groups of hosts, you can set those in the inventory file: 
 ```
 [fedora]
-fedora.domain.ext, ansible_user=fcrepo
+fedora-prod.domain.ext, ansible_user=fcrepo
+fedora-stage.domain.ext, ansible_user=stage
+test.domain.ext
 
 [service]
 ldap.domain.ext
 nagios.domain.ext
 
 [service:vars]
-ssh_port=2222
+ansible_port=2222
 ```
-
-   in a playbookmatches the You can group hosts in As you can see, an inventory file 
-There are two files that will make your Ansible endeavors much easier: a hosts file and an ansible configuration file (ansible.cfg). If you only have one Ansible project, it's easiest to keep these two files in the root directory of that project.
+If you're orchestrating a server farm, your Ansible inventory can include a complex web of files and settings, including group_vars files for group-specific configuration, groups of groups (e.g. `solr_prod` and `solr_staging` groups with a parent `solr` group), and more. You can use inventory to slice and dice your servers by function, location, OS, etc.
