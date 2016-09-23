@@ -9,7 +9,7 @@ At DCE we like Ansible because it offers flexible, streamlined deployment automa
 * Well integrated - works with Vagrant, EC2, Rackspace, etc.
 * Well extended - popular open-source database and utility connections are included in Ansible core, rather than community add-ons
 
-## What does an Ansible project look like?
+## Try out Ansible!
 
 The basic unit of Ansible work is a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be simple. Here's one:
 
@@ -23,6 +23,13 @@ The basic unit of Ansible work is a playbook. A playbook is a yaml file that ins
       become: yes
       service: name=httpd state=restarted
 ```
+The playbook starts with three dashes (indicating it's written in YAML). It has a name for the whole playbook, then an entry for hosts - more on that later - and a section for tasks.
+
+The three lines of the `restart web server` task tell us:
+* the name of the task (we're going to restart the web server)
+* the task is performed as a different user (`become` is Ansible for `su` and the default user to switch to is `root`)
+* the module and its parameters (use the service module to set `httpd` to the restarted state)
+In other words, this is the Ansible equivalent of `sudo service httpd restart`
 
 To run this simple playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
 * the user for the ssh connection
