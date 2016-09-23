@@ -1,6 +1,6 @@
 These pages offer an introduction to using Ansible for building and maintaining Hydra servers. If you've never used Ansible, start here!
 
-## Why We Use Ansible
+## Advantages of Ansible
 
 At DCE we like Ansible because it offers flexible, streamlined deployment automation. Ansible is:  
 * Agentless - works from any machine to any machine via ssh, no master server necessary, no client necessary on target machines
@@ -9,7 +9,7 @@ At DCE we like Ansible because it offers flexible, streamlined deployment automa
 * Well integrated - works with Vagrant, EC2, Rackspace, etc.
 * Well extended - popular open-source database and utility connections are included in Ansible core, rather than community add-ons
 
-## Try out Ansible!
+## A Simple Ansible Playbook
 
 The basic unit of Ansible work is a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be simple. Here's one:
 
@@ -56,3 +56,40 @@ server1.domain.ext : ok=2    changed=1    unreachable=0    failed=0
 You see the `-name` from the top of the playbook first, then the ssh connection to the host in the `setup` task, then the name of the playbook's only task, then an overall recap. 
 
 Easy, right?
+
+## Multiple Hosts: Using an Inventory File
+
+It's fine to pass the hostname on the command line as long as you're only operating on one machine. But the power of Ansible is in automating changes on multiple machines. Here's a simple inventory file:
+```
+[web]
+web1.domain.ext
+web2.domain.ext
+
+[solr]
+solr1.domain.ext
+solr2.domain.ext
+
+[fedora]
+fedora.domain.ext
+
+[service]
+ldap.domain.ext
+nagios.domain.ext
+```
+When you pass an inventory file with `ansible-playbook`, Ansible matches the `hosts` setting in the playbook to a group name (in brackets) in the inventory file. If there's a match, the playbook tasks will run on the machines in that group. If `hosts` is set to `all`, the playbook tasks will run on all the machines in the inventory file. This is useful for truly global tasks like replacing an ssh key or upgrading a basic library.
+
+If you have variables that apply to certain hosts or certain groups of hosts, you can set those in the inventory file: 
+```
+[fedora]
+fedora.domain.ext, ansible_user=fcrepo
+
+[service]
+ldap.domain.ext
+nagios.domain.ext
+
+[service:vars]
+ssh_port=2222
+```
+
+   in a playbookmatches the You can group hosts in As you can see, an inventory file 
+There are two files that will make your Ansible endeavors much easier: a hosts file and an ansible configuration file (ansible.cfg). If you only have one Ansible project, it's easiest to keep these two files in the root directory of that project.
