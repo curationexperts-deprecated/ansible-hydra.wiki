@@ -23,7 +23,7 @@ The basic unit of Ansible work is a playbook. A playbook is a yaml file that ins
       become: yes
       service: name=httpd state=restarted
 ```
-The playbook starts with three dashes (indicating it's written in YAML). It has a name for the whole playbook, then an entry for hosts - more on that later - and a section for tasks.
+The playbook starts with three dashes (indicating it's written in YAML). It has a single play, with a name, an entry for hosts (more on that later), and a single task.
 
 The three lines of the `restart web server` task tell us:
 * the name of the task (we're going to restart the web server)
@@ -56,6 +56,14 @@ server1.domain.ext : ok=2    changed=1    unreachable=0    failed=0
 You see the `-name` from the top of the playbook first, then the ssh connection to the host in the `setup` task, then the name of the playbook's only task, then an overall recap. 
 
 Easy, right?
+
+## A Slightly More Complex Playbook
+
+A playbook can contain multiple plays, each of which can run on different hosts. Each play can use variables, defaults, metadata, files, templates, and handlers as well as tasks. 
+
+## Roles
+
+Roles organize the components of an Ansible play into a standard file-tree.
 
 ## Multiple Hosts: Using an Inventory File
 
