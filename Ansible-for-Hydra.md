@@ -11,7 +11,7 @@ At DCE we like Ansible because it offers flexible, streamlined deployment automa
 
 ## What does an Ansible project look like?
 
-The basic unit of Ansible work is called a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be simple. Here's one:
+The basic unit of Ansible work is a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be simple. Here's one:
 
 ``` yaml
 ---
@@ -24,14 +24,28 @@ The basic unit of Ansible work is called a playbook. A playbook is a yaml file t
       service: name=httpd state=restarted
 ```
 
-To run this simple playbook, we need three more data points:
-* the host where we want the playbook to run, or the inventory file (list of hosts) 
+To run this simple playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
 * the user for the ssh connection
 * the credentials (key) for the ssh connection
+* the host(s) where we want the playbook to run - usually an inventory file (list of hosts), but can be a comma-separated host list
 
-You can pass all of these at the command line:
 ```
 ansible-playbook simple_playbook.yml --user=myuser --private-key=~/.ssh/my_key.pem -i server1.domain.ext,
 ```
 
-If you want to run the playbook on more than one host, it's much easier to create a hostfile:
+To run this command on a real server, you'd need real values in for the user, key, and server. But if you ran it against a server called `server1.domain.ext`, the output would look like this:
+```
+PLAY [simple playbook] *********************************************************
+
+TASK [setup] *******************************************************************
+ok: [server1.domain.ext]
+
+TASK [restart web server] ******************************************************
+changed: [server1.domain.ext]
+
+PLAY RECAP *********************************************************************
+server1.domain.ext : ok=2    changed=1    unreachable=0    failed=0   
+```
+You see the `-name` from the top of the playbook first, then the ssh connection to the host in the `setup` task, then the name of the playbook's only task, then an overall recap. 
+
+Easy, right?
