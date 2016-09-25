@@ -60,16 +60,16 @@ Easy, right?
 ## A Slightly More Complex Playbook
 
 A playbook can use files, templates, variables and handlers as well as tasks. 
-* files are static files that get copied from the local machine to the target machine, e.g. public keys
+* files get copied unchanged from the local machine to the target machine, e.g. public keys
 * variables are values for things that may vary from one run or one server to another, e.g. passwords
-* templates are files with embedded variables, e.g. config files
+* templates are files with embedded variables, e.g. config files with passwords added
 * handlers only run if the task that calls them returns the value `changed`, e.g. one-time setup tasks, rebooting/restarting 
 
 This slightly more complex playbook requires the file `pg_hba.conf` and the template `pg_backups.j2`as well as the tasks and handlers contained within the play:
 ```yaml
 ---
 # slightly more complex playbook
-- name: install and configure postgresql
+- name: install and configure postgresql on ubuntu
   hosts: all
 
   vars:
@@ -89,7 +89,7 @@ This slightly more complex playbook requires the file `pg_hba.conf` and the temp
       notify:
         - set postgres password
         - determine postgres directory
-        - configure md5 security Debian
+        - configure md5 security
         - restart postgres server
 
     - name: create db_backups directory
@@ -123,11 +123,26 @@ This slightly more complex playbook requires the file `pg_hba.conf` and the temp
       service: name=postgresql enabled=yes state=restarted
 ```
 
-In addition, a playbook can contain multiple plays, so playbooks can get long an complicated pretty quickly. To organize the various elements of playbooks and plays, Ansible introduced the concept of roles. 
+In addition, a playbook can contain multiple plays, so playbooks can get long and complicated pretty quickly. To organize the various elements of playbooks and plays, and to make Ansible work more modular and shareable, Ansible introduced the concept of roles. 
 
 ## Roles
 
-Roles organize the components of an Ansible play into a standard file-tree. In addition to the tasks, variables, files, templates and handlers used directly in playbooks, a role often contains default values for its variables. It can also contain dependencies on other roles, in a directory called meta. 
+Roles organize the components of an Ansible play within a standard file-tree. In addition to the tasks, variables, files, templates and handlers used directly in playbooks, a role may contain default values for its variables. It can also contain dependencies on other roles, in a directory called meta.
+
+The role file-tree looks like this:
+```
+vagrant@vagrant-ubuntu-trusty-64:/vagrant$ ls -la roles/role_name/
+total 0
+drwxr-xr-x 1 vagrant vagrant 272 Sep 25 22:29 .
+drwxr-xr-x 1 vagrant vagrant 102 Sep 25 22:28 ..
+drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 files
+drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 handlers
+drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 meta
+drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 tasks
+drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:29 templates
+drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:29 vars
+```
+Within each sub-directory, any file named `main.yml` is automatically included when the role gets run. 
 
 ## Multiple Hosts: Using an Inventory File
 
