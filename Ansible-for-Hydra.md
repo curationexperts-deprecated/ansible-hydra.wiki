@@ -21,7 +21,7 @@ The basic unit of Ansible work is a playbook. A playbook is a yaml file that ins
   tasks:
     - name: restart web server
       become: yes
-      service: name=httpd state=restarted
+      service: name=apache2 state=restarted
 ```
 The playbook starts with three dashes (indicating it's written in YAML). It has a single play, with a name, an entry for hosts (more on that later), and a single task.
 
@@ -40,7 +40,7 @@ To run this simple playbook, save this content in a file called simple_playbook.
 ansible-playbook simple_playbook.yml --user=myuser --private-key=~/.ssh/my_key.pem -i server1.domain.ext,
 ```
 
-To run this command on a real server, you'd need real values in for the user, key, and server. But if you ran it against a server called `server1.domain.ext`, the output would look like this:
+To run this command on a real server, you'd need real values for the user, key, and server. But if you ran it against a server called `server1.domain.ext`, the output would look like this:
 ```
 PLAY [simple playbook] *********************************************************
 
@@ -53,17 +53,75 @@ changed: [server1.domain.ext]
 PLAY RECAP *********************************************************************
 server1.domain.ext : ok=2    changed=1    unreachable=0    failed=0   
 ```
-You see the `-name` from the top of the playbook first, then the ssh connection to the host in the `setup` task, then the name of the playbook's only task, then an overall recap. 
+Ansible shows you the `-name` of the play first, then the ssh connection to the host in the `setup` task, then the name of the playbook's only task, then an overall recap. 
 
 Easy, right?
 
 ## A Slightly More Complex Playbook
 
-A playbook can contain multiple plays, each of which can run on different hosts. Each play can use variables, defaults, metadata, files, templates, and handlers as well as tasks. 
+A playbook can use variables, files, templates, and handlers as well as tasks. For example, this playbook requires the file `pg_hba.conf` and the template `pg_backups.j2`as well as the tasks and handlers contained within the play:
+```yaml
+---
+# slightly more complex playbook
+- name: install and configure postgresql
+  hosts: all
+
+  vars:
+      db_pass: insecure_master
+      hydra_db_user: hydra
+      hydra_db_pass: insecure_hydra
+      postgresql_packages:
+        - postgresql
+        - libpq-dev
+        - python-psycopg2
+
+  tasks:
+    - name: install postgresql packages
+      package: name={{ item }} state=present
+      become: yes
+      with_items: "{{ postgresql_packages }}"
+      notify:
+        - set postgres password
+        - determine postgres directory
+        - configure md5 security Debian
+        - restart postgres server
+
+    - name: create db_backups directory
+      become: yes
+      file: owner=postgres group=postgres state=directory path=/opt/pg_backups
+
+    - name: add pg_backups script
+      become: yes
+      template: src=pg_backups.j2 dest=/opt/pg_backups/pg_daily_double owner=root group=root mode=0755
+
+    - name: add pg_backups cron job
+      become: yes
+      cron: name="backup pg db" user=postgres job="/opt/pg_backups/pg_daily_double" minute="0" hour="1" state=present
+
+  handlers:
+    - name: set postgres password
+      become: yes
+      become_user: postgres
+      postgresql_user: name=postgres password={{ db_pass }}
+
+    - name: determine postgres directory
+      shell: ls /etc/postgresql
+      register: postgres_version
+
+    - name: configure md5 security Debian
+      become: yes
+      copy: src=pg_hba.conf dest=/etc/postgresql/{{ postgres_version.stdout }}/main/pg_hba.conf group=postgres owner=postgres backup=yes
+
+    - name: restart postgres server
+      become: yes
+      service: name=postgresql enabled=yes state=restarted
+```
+
+In addition, a playbook can contain multiple plays, so playbooks can get long an complicated pretty quickly. To organize the various elements of playbooks and plays, Ansible introduced the concept of roles. 
 
 ## Roles
 
-Roles organize the components of an Ansible play into a standard file-tree.
+Roles organize the components of an Ansible play into a standard file-tree. In addition to the tasks, variables, files, templates and handlers used directly in playbooks, a role often contains default values for its variables. It can also contain dependencies on other roles, in a directory called meta. 
 
 ## Multiple Hosts: Using an Inventory File
 
