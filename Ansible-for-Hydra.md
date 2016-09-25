@@ -28,8 +28,8 @@ The playbook starts with three dashes (indicating it's written in YAML). It has 
 The three lines of the `restart web server` task tell us:
 * the name of the task (we're going to restart the web server)
 * the task is performed as a different user (`become` is Ansible for `su` and the default user to switch to is `root`)
-* the module and its parameters (use the service module to set `httpd` to the restarted state)
-In other words, this is the Ansible equivalent of `sudo service httpd restart`
+* the module and its parameters (use the service module to set `apache2` to the restarted state)
+In other words, this is the Ansible equivalent of `sudo service apache2 restart`
 
 To run this simple playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
 * the user for the ssh connection
@@ -40,7 +40,7 @@ To run this simple playbook, save this content in a file called simple_playbook.
 ansible-playbook simple_playbook.yml --user=myuser --private-key=~/.ssh/my_key.pem -i server1.domain.ext,
 ```
 
-To run this command on a real server, you'd need real values for the user, key, and server. But if you ran it against a server called `server1.domain.ext`, the output would look like this:
+To run this command against a real server, you'd need real values for the user, key, and server. But if you ran it against a server called `server1.domain.ext`, the output would look like this:
 ```
 PLAY [simple playbook] *********************************************************
 
@@ -59,7 +59,13 @@ Easy, right?
 
 ## A Slightly More Complex Playbook
 
-A playbook can use variables, files, templates, and handlers as well as tasks. For example, this playbook requires the file `pg_hba.conf` and the template `pg_backups.j2`as well as the tasks and handlers contained within the play:
+A playbook can use files, templates, variables and handlers as well as tasks. 
+* files are static files that get copied from the local machine to the target machine, e.g. public keys
+* variables are values for things that may vary from one run or one server to another, e.g. passwords
+* templates are files with embedded variables, e.g. config files
+* handlers only run if the task that calls them returns the value `changed`, e.g. one-time setup tasks, rebooting/restarting 
+
+This slightly more complex playbook requires the file `pg_hba.conf` and the template `pg_backups.j2`as well as the tasks and handlers contained within the play:
 ```yaml
 ---
 # slightly more complex playbook
