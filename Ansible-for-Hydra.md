@@ -31,7 +31,9 @@ The three lines of the `restart web server` task tell us:
 * the module and its parameters (use the service module to set `apache2` to the restarted state)
 In other words, this is the Ansible equivalent of `sudo service apache2 restart`
 
-To run this simple playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
+The Ansible documentation is thorough and well-maintained. Here's the page for the [service module](http://docs.ansible.com/ansible/service_module.html). 
+
+To run the simple playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
 * the user for the ssh connection
 * the credentials (key) for the ssh connection
 * the host(s) where we want the playbook to run - usually an inventory file (list of hosts), but can be a comma-separated host list
@@ -122,9 +124,11 @@ This slightly more complex playbook requires the file `pg_hba.conf` and the temp
       become: yes
       service: name=postgresql enabled=yes state=restarted
 ```
+This play uses quite a few [modules](http://docs.ansible.com/ansible/list_of_all_modules.html): [package](http://docs.ansible.com/ansible/command_module.html#package), [file](http://docs.ansible.com/ansible/command_module.html#file), [template](http://docs.ansible.com/ansible/command_module.html#template), [cron](http://docs.ansible.com/ansible/command_module.html#cron), [postgresql_user](http://docs.ansible.com/ansible/command_module.html#postgresql_user), and [copy](http://docs.ansible.com/ansible/command_module.html#copy), in addition to the familiar service module. Ansible includes core modules for most server build and maintenance tasks. This play also uses [shell](http://docs.ansible.com/ansible/command_module.html#shell) one of the modules for issuing unix commands directly. [Command](http://docs.ansible.com/ansible/command_module.html#command) is the no-frills version. Shell runs the command through your shell, so if your task relies on environment variables or comparisons like `<` or `>`, use the shell module.
 
-In addition, a playbook can contain multiple plays, so playbooks can get long and complicated pretty quickly. To organize the various elements of playbooks and plays, and to make Ansible work more modular and shareable, Ansible introduced the concept of roles. 
+A playbook can contain multiple plays, so playbooks can get long and complicated pretty quickly. To organize the various elements of playbooks and plays, and to make Ansible work more modular and shareable, Ansible introduced the concept of roles. 
 
+## 
 ## Roles
 
 Roles organize the components of an Ansible play within a standard file-tree. In addition to the tasks, variables, files, templates and handlers used directly in playbooks, a role may contain default values for its variables. It can also contain dependencies on other roles, in a directory called meta.
