@@ -121,7 +121,7 @@ This playbook is still limited - for one thing, it will not run on a CentOS serv
 
 ## A More Complex Playbook
 
-A playbook can use files, templates, and variables as well as handlers and tasks. 
+A playbook can use files and templates as well as handlers and tasks. 
 * files get copied unchanged from the local machine to the target machine, e.g. public keys
 * variables are values for things that may vary from one run or one server to another, e.g. passwords
 * templates are files with embedded variables, e.g. config files with passwords added
@@ -186,6 +186,8 @@ This slightly more complex playbook requires the file `pg_hba.conf` and the temp
       service: name=postgresql enabled=yes state=restarted
 ```
 This play uses quite a few [modules](http://docs.ansible.com/ansible/list_of_all_modules.html): [package](http://docs.ansible.com/ansible/command_module.html#package), [file](http://docs.ansible.com/ansible/command_module.html#file), [template](http://docs.ansible.com/ansible/command_module.html#template), [cron](http://docs.ansible.com/ansible/command_module.html#cron), [postgresql_user](http://docs.ansible.com/ansible/command_module.html#postgresql_user), and [copy](http://docs.ansible.com/ansible/command_module.html#copy), in addition to the familiar service module. Ansible includes core modules for most server build and maintenance tasks. This play also uses [shell](http://docs.ansible.com/ansible/command_module.html#shell) one of the modules for issuing unix commands directly. [Command](http://docs.ansible.com/ansible/command_module.html#command) is the no-frills version. Shell runs the command through your shell, so if your task relies on environment variables or comparisons like `<` or `>`, use the shell module.
+
+Note that the file module is for executing file and directory commands on the target server, whereas the copy module is for files included in the role and copied from the local machine onto the target server.
 
 Handlers are queued in the background if the task that notifies them returns the value "changed." The `meta: flush_handlers` task tells Ansible to run the handlers immediately instead of queueing them to run at the end of the playbook.
 
