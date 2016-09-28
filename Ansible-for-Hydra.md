@@ -94,6 +94,8 @@ This slightly more complex playbook requires the file `pg_hba.conf` and the temp
         - configure md5 security
         - restart postgres server
 
+    - meta: flush_handlers
+
     - name: create db_backups directory
       become: yes
       file: owner=postgres group=postgres state=directory path=/opt/pg_backups
@@ -125,6 +127,8 @@ This slightly more complex playbook requires the file `pg_hba.conf` and the temp
       service: name=postgresql enabled=yes state=restarted
 ```
 This play uses quite a few [modules](http://docs.ansible.com/ansible/list_of_all_modules.html): [package](http://docs.ansible.com/ansible/command_module.html#package), [file](http://docs.ansible.com/ansible/command_module.html#file), [template](http://docs.ansible.com/ansible/command_module.html#template), [cron](http://docs.ansible.com/ansible/command_module.html#cron), [postgresql_user](http://docs.ansible.com/ansible/command_module.html#postgresql_user), and [copy](http://docs.ansible.com/ansible/command_module.html#copy), in addition to the familiar service module. Ansible includes core modules for most server build and maintenance tasks. This play also uses [shell](http://docs.ansible.com/ansible/command_module.html#shell) one of the modules for issuing unix commands directly. [Command](http://docs.ansible.com/ansible/command_module.html#command) is the no-frills version. Shell runs the command through your shell, so if your task relies on environment variables or comparisons like `<` or `>`, use the shell module.
+
+Handlers are queued in the background if the task that notifies them returns the value "changed." The `meta: flush_handlers` task tells Ansible to run the handlers immediately instead of queueing them to run at the end of the playbook.
 
 A playbook can contain multiple plays, so playbooks can get long and complicated pretty quickly. To organize the various elements of playbooks and plays, and to make Ansible work more modular and shareable, Ansible introduced the concept of roles. 
 
