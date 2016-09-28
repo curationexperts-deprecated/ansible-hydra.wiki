@@ -148,6 +148,32 @@ drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:29 vars
 ```
 Within each sub-directory, any file named `main.yml` is automatically included when the role gets run. 
 
+Here's a sample playbook with two plays using Ansible roles instead of keep tasks directly in the playbook:
+
+```yaml
+- hosts: localhost
+  name: spin up a new ec2 box
+  connection: local
+  gather_facts: False
+  vars_files:
+    - centos_vars.yml
+  roles:
+    - launch_ec2
+
+- hosts: newboxes
+  name: configure an ec2 box
+  user: centos
+  vars_files:
+    - centos_vars.yml
+  gather_facts: true  
+  roles:
+    - { role: packages }
+    - { role: mount_opt, data_device: /dev/xvdf }
+    - { role: set_timezone }
+    - { role: system_setup }
+```
+Note that playbooks can pass variables to roles directly, as the playbook above does in the mount_opt role.
+
 ## Multiple Hosts: Using an Inventory File
 
 It's easy to pass the hostname on the command line if you're only operating on one machine. But the power of Ansible is in automating changes on multiple machines. Here's a simple inventory file:
