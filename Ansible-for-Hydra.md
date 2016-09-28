@@ -5,6 +5,7 @@ These pages offer an introduction to using Ansible for building and maintaining 
 At DCE we like Ansible because it offers flexible, streamlined deployment automation. Ansible is:  
 * Agentless - works from any machine to any machine via ssh, no master server necessary, no client necessary on target machines
 * Simple and legible - written in yaml to allow coders and non-coders to understand
+* Sequentially executed - tasks run in linear order
 * Well documented - see docs.ansible.com
 * Well integrated - works with Vagrant, EC2, Rackspace, etc.
 * Well extended - popular open-source database and utility connections are included in Ansible core, rather than community add-ons
