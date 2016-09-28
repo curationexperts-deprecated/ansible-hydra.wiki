@@ -129,7 +129,7 @@ This play uses quite a few [modules](http://docs.ansible.com/ansible/list_of_all
 A playbook can contain multiple plays, so playbooks can get long and complicated pretty quickly. To organize the various elements of playbooks and plays, and to make Ansible work more modular and shareable, Ansible introduced the concept of roles. 
 
 ## 
-## Roles
+## Organizing Complex Playbooks: Using Roles
 
 Roles organize the components of an Ansible play within a standard file-tree. In addition to the tasks, variables, files, templates and handlers used directly in playbooks, a role may contain default values for its variables. It can also contain dependencies on other roles, in a directory called meta.
 
@@ -172,7 +172,7 @@ Here's a sample playbook with two plays using Ansible roles instead of keep task
     - { role: set_timezone }
     - { role: system_setup }
 ```
-Note that playbooks can pass variables to roles directly, as the playbook above does in the mount_opt role.
+Note that playbooks can pass variables to roles directly, as the playbook above does in the mount_opt role. By convention, the playbook itself will live in the root directory of the project. The default location for a role is in the ansible-project/roles directory, though you can put the roles anywhere if you call them with a relative or absolute path.
 
 ## Multiple Hosts: Using an Inventory File
 
