@@ -57,15 +57,47 @@ server1.domain.ext : ok=2    changed=1    unreachable=0    failed=0
 ```
 Ansible shows you the `-name` of the play first, then the ssh connection to the host in the `setup` task, then the name of the playbook's only task, then an overall recap. 
 
-Easy, right?
+This playbook will fail, though, if apache2 isn't installed. Ansible can make sure it is installed:
 
-## A Slightly More Complex Playbook
+```yaml
+---
+- name: simple playbook
+  hosts: web
 
-A playbook can use files, templates, variables and handlers as well as tasks. 
+  tasks:
+    - name: install & maintain web server
+      become: yes
+      package: name=apache2 state=latest
+
+    - name: restart web server
+      become: yes
+      service: name=apache2 state=restarted
+```
+This play with two tasks will install or upgrade apache2, then restart it. But we don't need to restart the server unless we've upgraded it. Ansible has a tool for that, a handler. Handlers only run if the task that calls them returns the value `changed`, so they're great for one-time setup tasks or occasional tasks like restarting. Using a handler for the server restart, the playbook would look like this:
+```yaml
+---
+- name: simple playbook
+  hosts: web
+
+  tasks:
+    - name: install & maintain web server
+      become: yes
+      package: name=apache2 state=latest
+      notify:
+        - restart web server
+
+  handlers:
+    - name: restart web server
+      become: yes
+      service: name=apache2 state=restarted
+```
+
+## A More Complex Playbook
+
+A playbook can use files, templates, and variables as well as handlers and tasks. 
 * files get copied unchanged from the local machine to the target machine, e.g. public keys
 * variables are values for things that may vary from one run or one server to another, e.g. passwords
 * templates are files with embedded variables, e.g. config files with passwords added
-* handlers only run if the task that calls them returns the value `changed`, e.g. one-time setup tasks, rebooting/restarting 
 
 This slightly more complex playbook requires the file `pg_hba.conf` and the template `pg_backups.j2`as well as the tasks and handlers contained within the play:
 ```yaml
