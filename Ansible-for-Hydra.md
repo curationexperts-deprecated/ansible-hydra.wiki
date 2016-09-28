@@ -96,6 +96,29 @@ If you only want to restart the server when it's new or upgraded, put the restar
 ```
 The first time you run this playbook on a bare-bones server, Ansible will install apache and restart it. The next time you run it, Ansible will check that apache is installed, then skip the restart.
 
+This playbook is still limited - for one thing, it will not run on a CentOS server, which uses the name `httpd` for the apache web server. A variable lets us run this playbook on either OS - here's how variables look in Ansible:
+
+```yaml
+---
+- name: simple playbook
+  hosts: web
+
+  vars:
+    web_service_name: apache2
+
+  tasks:
+    - name: install & maintain web server
+      become: yes
+      package: name={{ web_service_name }} state=latest
+      notify:
+        - restart web server
+
+  handlers:
+    - name: restart web server
+      become: yes
+      service: name={{ web_service_name }} state=restarted
+```
+
 ## A More Complex Playbook
 
 A playbook can use files, templates, and variables as well as handlers and tasks. 
