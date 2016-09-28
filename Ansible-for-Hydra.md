@@ -56,7 +56,7 @@ changed: [server1.domain.ext]
 PLAY RECAP *********************************************************************
 server1.domain.ext : ok=2    changed=1    unreachable=0    failed=0   
 ```
-Ansible shows you the `-name` of the play first, then the ssh connection to the host in the `setup` task, then the name of the playbook's only task, then an overall recap. 
+Ansible shows you the `-name` of the play first, then the ssh connection to the host in the `setup` task, then the task from the `tasks` section of the playbook, then an overall recap. Ansible doesn't require a name for every task, but having task names is useful in following the output. Having unique task names is even better when creating, updating, or debugging a playbook.
 
 This playbook will fail, though, if apache2 isn't installed. Ansible can make sure it is installed:
 
@@ -74,7 +74,9 @@ This playbook will fail, though, if apache2 isn't installed. Ansible can make su
       become: yes
       service: name=apache2 state=restarted
 ```
-This play with two tasks will install or upgrade apache2, then restart it. But we don't need to restart the server unless we've upgraded it. Ansible has a tool for that, a handler. Handlers only run if the task that calls them returns the value `changed`, so they're great for one-time setup tasks or occasional tasks like restarting. Using a handler for the server restart, the playbook would look like this:
+This play with two tasks will install or upgrade apache2, then restart it. Every time you tun this playbook, it will check that apache2 is the latest version, then restart it. 
+
+If you only want to restart the server when it's new or upgraded, put the restart task in a handler. Handlers only run if the task that calls them returns the value `changed`, so they're great for one-time setup tasks or occasional tasks like restarting. Using a handler for the server restart, the playbook would look like this:
 ```yaml
 ---
 - name: simple playbook
@@ -92,6 +94,7 @@ This play with two tasks will install or upgrade apache2, then restart it. But w
       become: yes
       service: name=apache2 state=restarted
 ```
+The first time you run this playbook on a bare-bones server, Ansible will install apache and restart it. The next time you run it, Ansible will check that apache is installed, then skip the restart.
 
 ## A More Complex Playbook
 
