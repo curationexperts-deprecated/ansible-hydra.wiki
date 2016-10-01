@@ -200,16 +200,14 @@ Roles organize the components of an Ansible play within a standard file-tree. In
 
 The role file-tree looks like this:
 ```
-vagrant@vagrant-ubuntu-trusty-64:/vagrant$ ls -la roles/role_name/
-total 0
-drwxr-xr-x 1 vagrant vagrant 272 Sep 25 22:29 .
-drwxr-xr-x 1 vagrant vagrant 102 Sep 25 22:28 ..
-drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 files
-drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 handlers
-drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 meta
-drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:28 tasks
-drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:29 templates
-drwxr-xr-x 1 vagrant vagrant  68 Sep 25 22:29 vars
+roles
+└── role_name
+    ├── files
+    ├── handlers
+    ├── meta
+    ├── tasks
+    ├── templates
+    └── vars
 ```
 Within each sub-directory, any file named `main.yml` is automatically included when the role gets run. 
 
