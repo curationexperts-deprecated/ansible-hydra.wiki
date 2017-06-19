@@ -231,11 +231,11 @@ Here's a sample playbook with two plays using Ansible roles instead of keep task
   gather_facts: true  
   roles:
     - { role: packages }
-    - { role: mount_opt, data_device: /dev/xvdf }
-    - { role: set_timezone }
+    - { role: mount_disks }
+    - { role: set_timezone, timezone: America/Chicago }
     - { role: system_setup }
 ```
-Note that playbooks can pass variables to roles directly, as the playbook above does in the mount_opt role. By convention, the playbook itself will live in the root directory of the project. The default location for a role is in the ansible-project/roles directory, though you can put the roles anywhere if you call them with a relative or absolute path.
+Note that playbooks can pass variables to roles directly, as the playbook above does in the `set_timezone` role. By convention, the playbook itself will live in the root directory of the project. The default location for a role is in the ansible-project/roles directory, though you can put the roles anywhere if you call them with a relative or absolute path.
 
 ## Multiple Hosts: Using an Inventory File
 
