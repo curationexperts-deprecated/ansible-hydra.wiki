@@ -10,13 +10,13 @@ At DCE we like Ansible because it offers flexible, streamlined deployment automa
 * Well integrated - works with Vagrant, EC2, Rackspace, etc.
 * Well extended - popular open-source database and utility connections are included in Ansible core, rather than community add-ons
 
-## A Simple Ansible Playbook
+## The Simplest Ansible Playbook
 
-The basic unit of Ansible work is a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be simple. Here's one:
+The basic unit of Ansible work is a playbook. A playbook is a yaml file that instructs Ansible to execute tasks on hosts. A playbook can be very simple. Here's one:
 
 ``` yaml
 ---
-- name: simple playbook
+- name: simplest playbook
   hosts: web
 
   tasks:
@@ -34,18 +34,18 @@ In other words, this is the Ansible equivalent of `sudo service apache2 restart`
 
 The Ansible documentation is thorough and well-maintained. Here's the page for the [service module](http://docs.ansible.com/ansible/service_module.html). 
 
-To run the simple playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
+To run the simplest playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
 * the user for the ssh connection
 * the credentials (key) for the ssh connection
 * the host(s) where we want the playbook to run - usually an inventory file (list of hosts), but can be a comma-separated host list
 
 ```
-ansible-playbook simple_playbook.yml --user=myuser --private-key=~/.ssh/my_key.pem -i server1.domain.ext,
+ansible-playbook simplest_playbook.yml --user=myuser --private-key=~/.ssh/my_key.pem -i server1.domain.ext,
 ```
 
 To run this command against a real server, you'd need real values for the user, key, and server. But if you ran it against a server called `server1.domain.ext`, the output would look like this:
 ```
-PLAY [simple playbook] *********************************************************
+PLAY [simplest playbook] *********************************************************
 
 TASK [setup] *******************************************************************
 ok: [server1.domain.ext]
@@ -58,11 +58,11 @@ server1.domain.ext : ok=2    changed=1    unreachable=0    failed=0
 ```
 Ansible shows you the `-name` of the play first, then the ssh connection to the host in the `setup` task, then the task from the `tasks` section of the playbook, then an overall recap. Ansible doesn't require a name for every task, but having task names is useful in following the output. Having unique task names is even better when creating, updating, or debugging a playbook.
 
-This playbook will fail, though, if apache2 isn't installed. Ansible can make sure it is installed:
+This playbook will fail, though, if apache2 isn't installed. A slightly more complex Ansible playbook can make sure it is installed before restarting:
 
 ```yaml
 ---
-- name: simple playbook
+- name: simpler playbook
   hosts: web
 
   tasks:
@@ -74,9 +74,9 @@ This playbook will fail, though, if apache2 isn't installed. Ansible can make su
       become: yes
       service: name=apache2 state=restarted
 ```
-This play with two tasks will install or upgrade apache2, then restart it. Every time you tun this playbook, it will check that apache2 is the latest version, then restart it. 
+This play with two tasks will install or upgrade apache2, then restart it. Every time you run this playbook, it will check that apache2 is the latest version, then restart it. 
 
-If you only want to restart the server when it's new or upgraded, put the restart task in a handler. Handlers only run if the task that calls them returns the value `changed`, so they're great for one-time setup tasks or occasional tasks like restarting. Using a handler for the server restart, the playbook would look like this:
+That's inefficient, though. You only need to restart the server when it's new or upgraded. To achieve this, put the restart task in a handler. Handlers only run if the task that calls them returns the value `changed`, so they're great for one-time setup tasks or occasional tasks like restarting. Using a handler for the server restart, the playbook would look like this:
 ```yaml
 ---
 - name: simple playbook
@@ -94,13 +94,13 @@ If you only want to restart the server when it's new or upgraded, put the restar
       become: yes
       service: name=apache2 state=restarted
 ```
-The first time you run this playbook on a bare-bones server, Ansible will install apache and restart it. The next time you run it, Ansible will check that apache is installed, then skip the restart.
+The first time you run this playbook on a bare-bones server, Ansible will install apache and restart it. The next time you run it, Ansible will check that the latest apache version is installed - if it is, the playbook will skip the restart.
 
 This playbook is still limited - for one thing, it will not run on a CentOS server, which uses the name `httpd` for the apache web server. A variable lets us run this playbook on either OS - here's how variables look in Ansible:
 
 ```yaml
 ---
-- name: simple playbook
+- name: simple playbook with a variable
   hosts: web
 
   vars:
@@ -118,15 +118,19 @@ This playbook is still limited - for one thing, it will not run on a CentOS serv
       become: yes
       service: name={{ web_service_name }} state=restarted
 ```
+To run this playbook, you must provide a value for your variable. You can do that at the command line with you call the playbook, like this:
+
+```
+ansible-playbook simple_playbook_with_var.yml --user=myuser --private-key=~/.ssh/my_key.pem -i server1.domain.ext, --extra-vars web_service_name=apache2
+```
 
 ## A More Complex Playbook
 
-A playbook can use files and templates as well as handlers and tasks. 
+Of course, most playbooks do more than simply install a single service and restart it. Here's a more complex playbook that uses files and templates as well as handlers and tasks. 
 * files get copied unchanged from the local machine to the target machine, e.g. public keys
-* variables are values for things that may vary from one run or one server to another, e.g. passwords
 * templates are files with embedded variables, e.g. config files with passwords added
 
-This slightly more complex playbook requires the file `pg_hba.conf` and the template `pg_backups.j2`as well as the tasks and handlers contained within the play:
+This slightly more complex playbook requires the file `pg_hba.conf` and the template `pg_backups.j2`as well as the tasks and handlers contained within the play. In this example, we're including the variable values in the playbook:
 ```yaml
 ---
 # slightly more complex playbook
@@ -189,7 +193,7 @@ This play uses quite a few [modules](http://docs.ansible.com/ansible/list_of_all
 
 Note that the file module is for executing file and directory commands on the target server, whereas the copy module is for files included in the role and copied from the local machine onto the target server.
 
-Handlers are queued in the background if the task that notifies them returns the value "changed." The `meta: flush_handlers` task tells Ansible to run the handlers immediately instead of queueing them to run at the end of the playbook.
+Handlers are queued in the background if the task that notifies them returns the value "changed." By default all handlers are run at the end of the playbook. The `meta: flush_handlers` task tells Ansible to run the handlers immediately instead of queueing them to run at the end of the playbook.
 
 A playbook can contain multiple plays, so playbooks can get long and complicated pretty quickly. To organize the various elements of playbooks and plays, and to make Ansible work more modular and shareable, Ansible introduced the concept of roles. 
 
