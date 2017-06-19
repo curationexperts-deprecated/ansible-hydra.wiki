@@ -202,6 +202,7 @@ The role file-tree looks like this:
 ```
 roles
 └── role_name
+    ├── defaults
     ├── files
     ├── handlers
     ├── meta
