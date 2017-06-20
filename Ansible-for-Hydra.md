@@ -34,7 +34,7 @@ In other words, this is the Ansible equivalent of `sudo service apache2 restart`
 
 The Ansible documentation is thorough and well-maintained. Here's the page for the [service module](http://docs.ansible.com/ansible/service_module.html). 
 
-To run the simplest playbook, save this content in a file called simple_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
+To run the simplest playbook, save this content in a file called simplest_playbook.yml, then call the playbook with the `ansible-playbook` command and three flags:
 * the user for the ssh connection
 * the credentials (key) for the ssh connection
 * the host(s) where we want the playbook to run - usually an inventory file (list of hosts), but can be a comma-separated host list
