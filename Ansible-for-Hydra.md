@@ -118,11 +118,19 @@ This playbook is still limited - for one thing, it will not run on a CentOS serv
       become: yes
       service: name={{ web_service_name }} state=restarted
 ```
-To run this playbook, you must provide a value for your variable. You can do that at the command line with you call the playbook, like this:
+The `vars` section of this playbook provides the value for the `web_service_name` variable that works on Ubuntu. To use this playbook on a CentOS server, you can override that value at the command line with you call the playbook, like this:
 
 ```
 ansible-playbook simple_playbook_with_var.yml --user=myuser --private-key=~/.ssh/my_key.pem -i server1.domain.ext, --extra-vars web_service_name=apache2
 ```
+Alternatively, you could remove the `vars` section from the playbook and provide variables in your `hosts` file instead:
+
+```
+[web]
+my.centos.webserver ansible_user=centos web_service_name=httpd
+my.ubuntu.webserver ansible_user=ubuntu web_service_name=apache2
+```
+Of course, you can end up with multiple values set for a single variable in different places. If this happens, Ansible's [variable precedence](http://docs.ansible.com/ansible/playbooks_variables.html#variable-precedence-where-should-i-put-a-variable) rule will determine which value gets used.
 
 ## A More Complex Playbook
 
